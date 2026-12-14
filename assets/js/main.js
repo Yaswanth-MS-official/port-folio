@@ -99,7 +99,7 @@ const skillObs=new IntersectionObserver((entries)=>{
 document.querySelectorAll('.grad-border').forEach(el=>skillObs.observe(el));
 
 const typingEl=document.getElementById('typing-text');
-const words=['Front-End Developer','UI/UX Enthusiast','Web Designer','Creative Coder'];
+const words=['Front-End Developer','React.js Developer','UI/UX Enthusiast','Responsive Web Designer'];
 let wi=0,ci=0,del=false;
 function type(){
   const cur=words[wi];
