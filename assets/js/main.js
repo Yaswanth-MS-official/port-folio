@@ -128,27 +128,78 @@ document.querySelectorAll('.ripple-btn').forEach(btn=>{
   });
 });
 
-document.getElementById('contact-form').addEventListener('submit',function(e){
+document.getElementById('contact-form').addEventListener('submit',async function(e){
   e.preventDefault();
   const n=document.getElementById('contact-name').value.trim();
   const em=document.getElementById('contact-email').value.trim();
   const s=document.getElementById('contact-subject').value.trim();
   const m=document.getElementById('contact-message').value.trim();
-  if(!n||!em||!s||!m){alert('Please fill in all required fields.');return;}
+  const honey=document.getElementById('contact-honey')?.value||'';
+  const succ=document.getElementById('form-success');
+  const errBox=document.getElementById('form-error');
+  const errTxt=document.getElementById('form-error-text');
+  if(succ){succ.classList.add('hidden');succ.classList.remove('flex');}
+  if(errBox){errBox.classList.add('hidden');errBox.classList.remove('flex');}
+  if(!n||!em||!s||!m){
+    if(errBox&&errTxt){errTxt.textContent='Please fill in all required fields.';errBox.classList.remove('hidden');errBox.classList.add('flex');}
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+    if(errBox&&errTxt){errTxt.textContent='Please enter a valid email address.';errBox.classList.remove('hidden');errBox.classList.add('flex');}
+    return;
+  }
+  if(honey)return;
   const btn=document.getElementById('submit-btn');
   const txt=document.getElementById('submit-text');
   txt.textContent='Sending...';btn.disabled=true;
-  setTimeout(()=>{
-    txt.textContent='Send Message';btn.disabled=false;
-    const succ=document.getElementById('form-success');
-    succ.classList.remove('hidden');succ.classList.add('flex');
+  try{
+    const response=await fetch('https://formsubmit.co/ajax/yaswanthms2002@gmail.com',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({name:n,email:em,_replyto:em,_subject:`Portfolio Contact: ${s}`,subject:s,message:m,_template:'table'})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||(data.success!=='true'&&data.success!==true)){throw new Error(data.message||'Mail service unavailable');}
+    if(succ){succ.classList.remove('hidden');succ.classList.add('flex');}
     this.reset();
-    setTimeout(()=>{succ.classList.add('hidden');succ.classList.remove('flex');},5000);
-  },1500);
+    if(succ)setTimeout(()=>{succ.classList.add('hidden');succ.classList.remove('flex');},6000);
+  }catch(err){
+    const mailtoUrl=`mailto:yaswanthms2002@gmail.com?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(`From: ${n} (${em})\n\n${m}`)}`;
+    if(errBox&&errTxt){
+      errTxt.textContent='Could not send automatically. ';
+      const mailLink=document.createElement('a');
+      mailLink.href=mailtoUrl;
+      mailLink.className='underline font-semibold';
+      mailLink.textContent='Click here to send via your email app';
+      errTxt.appendChild(mailLink);
+      errTxt.appendChild(document.createTextNode('.'));
+      errBox.classList.remove('hidden');errBox.classList.add('flex');
+    }
+  }finally{
+    txt.textContent='Send Message';btn.disabled=false;
+  }
 });
 
 window.addEventListener('scroll',()=>{
   document.getElementById('navbar').classList.toggle('shadow-md',window.scrollY>20);
 });
+
+function attach3DTilt(el,maxDeg,liftPx){
+  if(!el||!window.matchMedia('(pointer: fine)').matches)return;
+  el.addEventListener('mousemove',(e)=>{
+    const rect=el.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width-0.5;
+    const y=(e.clientY-rect.top)/rect.height-0.5;
+    el.style.animation='none';
+    el.style.transform=`rotateX(${(-y*maxDeg).toFixed(2)}deg) rotateY(${(x*maxDeg).toFixed(2)}deg) translateY(-${liftPx}px)`;
+  });
+  el.addEventListener('mouseleave',()=>{
+    el.style.transform='';
+    el.style.animation='';
+  });
+}
+
+attach3DTilt(document.getElementById('hero-tilt-card'),8,4);
+attach3DTilt(document.getElementById('about-3d-card'),16,6);
 
 
