@@ -5,8 +5,11 @@ const themeToggleMob=document.getElementById('theme-toggle-mob');
 const themeIcon=document.getElementById('theme-icon');
 const themeIconMob=document.getElementById('theme-icon-mob');
 function applyTheme(dark){
-  if(dark){htmlEl.classList.add('dark');themeIcon.className='fa-solid fa-sun text-sm';themeIconMob.className='fa-solid fa-sun text-sm';localStorage.setItem('theme','dark');}
-  else{htmlEl.classList.remove('dark');themeIcon.className='fa-solid fa-moon text-sm';themeIconMob.className='fa-solid fa-moon text-sm';localStorage.setItem('theme','light');}
+  htmlEl.classList.toggle('dark',dark);
+  htmlEl.style.colorScheme=dark?'dark':'light';
+  if(themeIcon){themeIcon.className=dark?'fa-solid fa-sun text-sm':'fa-solid fa-moon text-sm';}
+  if(themeIconMob){themeIconMob.className=dark?'fa-solid fa-sun text-sm':'fa-solid fa-moon text-sm';}
+  localStorage.setItem('theme',dark?'dark':'light');
 }
 const saved=localStorage.getItem('theme');
 const prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
